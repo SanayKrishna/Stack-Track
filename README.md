@@ -1,141 +1,72 @@
-# Stack Track - Entity Management System
+# Stack Track
 
-![Project Status](https://img.shields.io/badge/Status-Active-success)
-![Backend](https://img.shields.io/badge/Backend-Django_REST_Framework-092E20?logo=django)
-![Frontend](https://img.shields.io/badge/Frontend-React_Vite-61DAFB?logo=react)
-![Database](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite)
+A small full-stack CRUD app for company records: a Django REST Framework API with a React (Vite) dashboard on top. I built it for a full-stack development practical exam.
 
-**Stack Track** is a robust, full-stack web application designed for the efficient management of corporate entity records. Built with a decoupled architecture, it leverages the power of **Django REST Framework** for high-performance API handling and **React (Vite)** for a dynamic, responsive client-side dashboard.
+The dashboard is a split view. The form for adding or editing a company stays pinned on one side while the table of records scrolls on the other, and the header shows a live clock, the record count and the last update time.
 
-The application features a distinct "Stack Track" aesthetic with real-time system monitoring, custom CSS-only data visualization, and a professional split-pane dashboard interface.
+## Data model
 
----
+One model, `Company`, with the validation rules the exam asked for:
 
-## 🚀 Key Features
+| Field | Rule |
+| --- | --- |
+| `company_name` | required, at least 5 characters |
+| `email_id` | required, valid email |
+| `company_code` | optional, unique when given |
+| `website` | optional, valid URL |
+| `created_time` | set automatically |
 
-*   **Full CRUD Operations:** Create, Read, Update, and Delete company records seamlessly.
-*   **Real-Time Dashboard:** Features a live digital clock and an animated "Data Pulse" CSS logo.
-*   **Split-Pane Interface:** "Sticky" form inputs paired with a scrollable data table for efficient data entry.
-*   **Data Validation:** Backend and frontend validation for email formats, unique codes, and minimum character lengths.
-*   **Dynamic Stats:** Automatic calculation of total active records and last update timestamps.
-*   **Responsive Design:** Fully adaptive layout for desktop and mobile devices.
+The rules live on the Django model, so the API rejects bad input even if the frontend checks are skipped. The frontend repeats the checks so errors show before submitting.
 
----
+## API
 
-## 🛠 Tech Stack
+A DRF `ModelViewSet` registered on a router under `/api/`:
 
-### Backend (API)
-*   **Framework:** Django 5.0
-*   **API Toolkit:** Django REST Framework (DRF)
-*   **Database:** SQLite3
-*   **Middleware:** `django-cors-headers` for cross-origin resource sharing.
+| Method | Path | Action |
+| --- | --- | --- |
+| GET | `/api/companies/` | list companies |
+| POST | `/api/companies/` | create a company |
+| GET | `/api/companies/{id}/` | get one company |
+| PUT | `/api/companies/{id}/` | update a company |
+| DELETE | `/api/companies/{id}/` | delete a company |
 
-### Frontend (Client)
-*   **Library:** React 18
-*   **Build Tool:** Vite
-*   **HTTP Client:** Axios
-*   **Styling:** Custom CSS (No external UI libraries used).
+## Run it
 
----
+You need Python 3.10+ and Node 18+.
 
-## 📂 Project Structure
-
-```text
-Stack-Track/
-│
-├── chanakya_backend/          # Django Backend API
-│   ├── manage.py              # CLI Utility
-│   ├── db.sqlite3             # Database instance
-│   ├── chanakya_backend/      # Project settings & URL routing
-│   └── companies/             # Main Application Logic
-│       ├── models.py          # Database Schema & Constraints
-│       ├── serializers.py     # JSON Transformation
-│       └── views.py           # API Controllers (ViewSets)
-│
-└── chanakya-frontend/         # React Frontend Client
-    ├── src/
-    │   ├── App.jsx            # Main Dashboard Logic
-    │   ├── App.css            # Custom "Stack Track" Theme
-    │   └── main.jsx           # Entry Point
-    └── vite.config.js         # Build Configuration
-```
-
----
-
-## ⚡ Getting Started
-
-Follow these instructions to set up the project locally.
-
-### Prerequisites
-*   Python 3.10+
-*   Node.js & npm
-
-### 1. Backend Setup (Django)
-
-Navigate to the backend directory and activate the environment.
+**Backend** (from the repo root, where `manage.py` is):
 
 ```bash
-# Navigate to backend
-cd chanakya_backend
-
-# Install dependencies
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install django djangorestframework django-cors-headers
-
-# Apply Database Migrations
 python manage.py migrate
-
-# Start the Development Server
 python manage.py runserver
 ```
-*The backend will start at `http://127.0.0.1:8000/`*
 
-### 2. Frontend Setup (React)
+The API runs on http://127.0.0.1:8000/api/companies/.
 
-Open a **new terminal** and navigate to the frontend directory.
+**Frontend** (in a second terminal):
 
 ```bash
-# Navigate to frontend
 cd chanakya-frontend
-
-# Install Node dependencies
 npm install
-
-# Start the Vite Server
 npm run dev
 ```
-*The frontend will launch at `http://localhost:5173/`*
 
----
+Open http://localhost:5173. The frontend expects the API at `http://127.0.0.1:8000`.
 
-## 🔗 API Endpoints
+## Project layout
 
-The backend provides the following RESTful endpoints:
+```text
+manage.py
+chanakya_backend/     Django settings and URL routing
+companies/            model, serializer and viewset
+chanakya-frontend/
+  src/App.jsx         dashboard, form and table
+  src/App.css         styling (plain CSS, no UI library)
+```
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/companies/` | Retrieve a list of all companies. |
-| `POST` | `/api/companies/` | Create a new company record. |
-| `GET` | `/api/companies/{id}/` | Retrieve specific company details. |
-| `PUT` | `/api/companies/{id}/` | Update an existing company record. |
-| `DELETE` | `/api/companies/{id}/` | Delete a company record. |
+## Stack
 
----
-
-## 🛡️ Validation Rules
-
-The application enforces specific business logic constraints:
-*   **Company Name:** Mandatory, Minimum 5 characters.
-*   **Email ID:** Mandatory, Valid email format.
-*   **Company Code:** Optional, Must be unique if provided.
-*   **Website:** Optional, Valid URL format.
-
----
-
-## 👨‍💻 Author
-
-**Sanay Krishna**
-*   GitHub: [@SanayKrishna](https://github.com/SanayKrishna)
-
----
-
-_This project was developed for a Full Stack Development practical examination._
+Django 5, Django REST Framework, django-cors-headers, SQLite, React 19, Vite, Axios.
